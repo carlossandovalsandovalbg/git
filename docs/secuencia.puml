@@ -1,0 +1,30 @@
+@startuml
+actor Usuario
+participant "Sistema Bancario" as Banco
+participant "TransaccionFactory" as Factory
+participant "DetectorFraudeContext" as Detector
+participant "ModeloIAEstrategia" as IA
+
+Usuario -> Banco: Solicita transferencia (Monto, Países)
+activate Banco
+Banco -> Factory: crearTransaccion(...)
+activate Factory
+Factory --> Banco: Retorna objeto Transaccion
+deactivate Factory
+
+Banco -> Detector: ejecutarDeteccion(transaccion)
+activate Detector
+Detector -> IA: evaluarTransaccion(transaccion)
+activate IA
+IA --> Detector: Retorna Alerta (True/False)
+deactivate IA
+Detector --> Banco: Resultado de la evaluación
+deactivate Detector
+
+alt Es Fraude
+    Banco --> Usuario: Transacción Bloqueada
+else Es Segura
+    Banco --> Usuario: Transacción Aprobada
+end
+deactivate Banco
+@enduml

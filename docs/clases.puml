@@ -1,0 +1,40 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+interface IEstrategiaFraude {
+  + evaluarTransaccion(transaccion: Transaccion): boolean
+}
+
+class ReglaMontoEstrategia {
+  + evaluarTransaccion(transaccion: Transaccion): boolean
+}
+
+class ModeloIAEstrategia {
+  + evaluarTransaccion(transaccion: Transaccion): boolean
+}
+
+class Transaccion {
+  - id: String
+  - monto: float
+  - paisOrigen: String
+  - paisDestino: String
+  + getMonto(): float
+  + getPaisOrigen(): String
+}
+
+class DetectorFraudeContext {
+  - estrategia: IEstrategiaFraude
+  + setEstrategia(estrategia: IEstrategiaFraude): void
+  + ejecutarDeteccion(transaccion: Transaccion): boolean
+}
+
+class TransaccionFactory {
+  + {static} crearTransaccion(id: String, monto: float, origen: String, destino: String): Transaccion
+}
+
+IEstrategiaFraude <|.. ReglaMontoEstrategia : implementa
+IEstrategiaFraude <|.. ModeloIAEstrategia : implementa
+DetectorFraudeContext o--> IEstrategiaFraude : usa (Strategy)
+TransaccionFactory ..> Transaccion : crea (Factory)
+DetectorFraudeContext ..> Transaccion : evalúa
+@enduml
